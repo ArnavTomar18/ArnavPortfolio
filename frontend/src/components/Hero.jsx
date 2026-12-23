@@ -7,7 +7,7 @@ const roles = [
   },
   {
     text: "Full Stack ML Developer",
-    description: "Creating production-ready ML applications with FastAPI, React, and real-time data pipelines."
+    description: "Creating production-ready ML applications with FastAPI, React, and data pipelines."
   },
   {
     text: "Data Scraper",
