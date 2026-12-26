@@ -198,3 +198,10 @@ main>#skills{--fold:#aab8dc;--pulse:#9db4ff;--pulse-top:#4263eb}
 @keyframes slide{from{opacity:0;translate:40px 0}}
 @keyframes rise{from{opacity:0;translate:0 8px}}
 @media (prefers-reduced-motion:reduce){.slide,.skill-stage .chips>*{animation:none}}
+
+/* skill card ends level with the brain card; pause sits in its corner */
+.skill-grid{align-items:stretch}
+.skill-grid>.panel{align-content:center}
+.side{position:relative;grid-template-rows:auto 1fr;align-content:stretch}
+.skill-stage{min-height:11rem;padding-bottom:4rem}
+.pause{position:absolute;right:1rem;bottom:1rem}
