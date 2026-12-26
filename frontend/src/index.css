@@ -205,3 +205,12 @@ main>#skills{--fold:#aab8dc;--pulse:#9db4ff;--pulse-top:#4263eb}
 .side{position:relative;grid-template-rows:auto 1fr;align-content:stretch}
 .skill-stage{min-height:11rem;padding-bottom:4rem}
 .pause{position:absolute;right:1rem;bottom:1rem}
+
+/* phones: no hero graphic; keywords as a tidy two-column grid */
+@media(max-width:800px){
+.hero>.stage{display:none}
+.hero{min-height:auto;padding-top:6rem;padding-bottom:2.5rem}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:1.5rem 5vw}
+.strip li{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:99px;padding:.6rem .5rem;font-size:.72rem;letter-spacing:.08em;margin:0}
+.strip li:last-child{grid-column:1/-1}
+}
