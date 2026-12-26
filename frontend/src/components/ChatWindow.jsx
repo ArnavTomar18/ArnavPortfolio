@@ -251,7 +251,7 @@ export default function ChatWindow() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                <p className="disclosure">AI-generated responses powered by Google Gemini and grounded in Arnav's portfolio information. Messages are sent to Google to generate replies; don't share personal data.</p>
+                <p className="disclosure"></p>
 
                 {/* INPUT */}
                 <div className="chat-input-area">
