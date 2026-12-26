@@ -38,6 +38,7 @@ export default function Navbar() {
   return (
     <header className="nav">
       <a href={`${root}#home`} className="logo">Arnav Tomar</a>
+      <span className="orb" aria-hidden="true" />
       <button className="menu" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button>
       <nav className={open ? 'open' : ''} onClick={() => setOpen(false)}>
         {ids.map((id) => (
