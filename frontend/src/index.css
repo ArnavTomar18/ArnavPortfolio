@@ -97,9 +97,6 @@ main>#skills{--ink:#f0efeb;--mute:#a1a6af;--line:#2c3138;--blue:#8aa2ff;backgrou
 .skill-grid{grid-template-columns:1fr 1.15fr;align-items:start}
 .panel,.item{border:1px solid var(--line);border-radius:10px;background:#171a1f}
 .panel{padding:1.4rem;display:grid;gap:.7rem}
-.brain{width:100%;max-width:420px;margin:auto;fill:none;stroke:#59616e;stroke-width:1.2}
-.brain .wire{stroke:#2f4a9e;stroke-width:1}
-.brain circle{fill:var(--blue);stroke:none;animation:pulse 3s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
 .bar{display:grid;grid-template-columns:1fr auto;gap:.3rem;border:0;padding:.2rem 0;text-align:left;font-size:.9rem}
 .bar i{grid-column:1/-1;height:3px;background:#59616e;border-radius:2px}.bar[aria-pressed=true] i{background:var(--blue)}
@@ -134,7 +131,6 @@ details .preview{margin:.75rem 0}
 :root[data-theme=peach]{--bg:#ffede4;--ink:#3e1d14;--mute:#6f4e45;--line:#eec3ad;--blue:#9a4a28;--card:#fff8f4}
 :root[data-theme=peach] main>#skills,:root[data-theme=peach] main>.contact{--bg:#3e1d14;--ink:#ffede4;--mute:#e3bfb0;--line:#6f4e45;--blue:#ffac84;background:var(--bg);color-scheme:dark}
 :root[data-theme=peach] :is(.panel,.item){background:#4d2a1f}
-:root[data-theme=peach] .brain{stroke:#a27864}:root[data-theme=peach] .brain .wire{stroke:#ea956f}:root[data-theme=peach] .bar i{background:#a27864}
 :root[data-theme=peach] .bar[aria-pressed=true] i{background:var(--blue)}
 :root[data-theme=peach] :is(.preview,.gallery>a){background:#3e1d14}
 :root[data-theme=peach] .preview span{border-color:#a27864}:root[data-theme=peach] .preview span+span::before{border-color:#ffac84}
@@ -181,3 +177,24 @@ details .preview{margin:.75rem 0}
 section[id]{scroll-margin-top:24px}
 }
 @media (prefers-reduced-motion:reduce){.nav,.nav *{transition:none!important}}
+
+/* skills brain */
+main>#skills{--fold:#aab8dc;--pulse:#9db4ff;--pulse-top:#4263eb}
+:root[data-theme=dark] main>#skills{--pulse:#8aa2ff;--pulse-top:#3548c8}
+:root[data-theme=peach] main>#skills{--fold:#f0bda6;--pulse:#ffc09f;--pulse-top:#e8622c}
+.brain3d{width:100%;aspect-ratio:1.15;display:block;cursor:pointer}
+.side{display:grid;gap:1rem;align-content:start;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem}
+.tabs button,.pause{border:1px solid var(--line);border-radius:99px;padding:.45rem .9rem;font-size:.85rem}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#111316}
+.pause{justify-self:start}
+.skill-stage{position:relative;overflow:hidden;min-height:17rem;align-content:start}
+.load{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--blue);transform-origin:left;animation:load linear forwards}
+.slide{animation:slide .5s cubic-bezier(.22,1,.36,1)}
+.skill-stage .chips{padding:1rem 0}.skill-stage .chips>*{animation:rise .4s both}
+.chips .hot{border-color:var(--pulse-top);box-shadow:inset 0 0 0 1px var(--pulse-top)}
+.bar.hot i,.bar.hot[aria-pressed=true] i{background:var(--pulse-top);height:5px}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes slide{from{opacity:0;translate:40px 0}}
+@keyframes rise{from{opacity:0;translate:0 8px}}
+@media (prefers-reduced-motion:reduce){.slide,.skill-stage .chips>*{animation:none}}
