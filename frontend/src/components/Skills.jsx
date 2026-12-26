@@ -59,13 +59,6 @@ export default function Skills() {
       <div className="skill-grid">
         <div className="panel">
           <Brain names={names} active={view.i} hot={hot} running={!paused} onSelect={select} />
-          <h3>Most used in projects</h3>
-          {top.map((s) => (
-            <button key={s} className="bar hot" aria-pressed={pick === s} onClick={() => select(groupOf(s), s)}>
-              <span>{s}</span><span>{uses(s).length} of {projects.length}</span>
-              <i style={{ width: `${(uses(s).length / projects.length) * 100}%` }} />
-            </button>
-          ))}
         </div>
         <div className="side">
           <div className="tabs">
