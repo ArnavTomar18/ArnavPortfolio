@@ -28,7 +28,7 @@ export default function Hero() {
   return (
     <section id="home" className="hero">
       <div className="intro">
-        <p className="status">Open to internships and full-time roles · Modinagar, India · {time} IST</p>
+        <p className="status">Open to internships and full-time roles<br></>Modinagar, India · {time} IST</p>
         <h1>ARNAV<br />TOMAR.</h1>
         <p className="role">Data Science · Machine Learning · Backend · Android</p>
         <p>Building intelligent systems through data, machine learning, and modern AI.</p>
