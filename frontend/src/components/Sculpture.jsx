@@ -72,9 +72,9 @@ function Rig() {
   useFrame(({ clock }, dt) => {
     if (still) return;
     const g = root.current, k = 1 - Math.exp(-3 * dt), t = clock.elapsedTime;
-    g.rotation.y += (mouse.current.x * 0.7 + Math.min(scrollY / innerHeight, 1) * 0.9 - g.rotation.y) * k;
-    g.rotation.x += (mouse.current.y * 0.4 - g.rotation.x) * k;
-    g.position.x += (mouse.current.x * 0.15 - g.position.x) * k;
+    g.rotation.y += (mouse.current.x * 0.91 + Math.min(scrollY / innerHeight, 1) * 0.9 - g.rotation.y) * k;
+    g.rotation.x += (mouse.current.y * 0.52 - g.rotation.x) * k;
+    g.position.x += (mouse.current.x * 0.195 - g.position.x) * k;
     core.current.rotation.set(t * 0.08, t * 0.12, 0);
     ringRefs.current.forEach((m, i) => { m.rotation.z += rings[i].speed * dt; });
   });
