@@ -6,20 +6,11 @@ const API_URL =
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: 30000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
 });
-
-// ------------------------
-// REQUEST INTERCEPTOR
-// ------------------------
-
-api.interceptors.request.use(
-  (config) => config,
-  (error) => Promise.reject(error)
-);
 
 // ------------------------
 // RESPONSE INTERCEPTOR
@@ -64,30 +55,3 @@ export const sendMessage = async (message, sessionId) => {
 
   return response.data; // { response, session_id, sources }
 };
-
-// ------------------------
-// HEALTH CHECK
-// ------------------------
-
-export const checkHealth = async () => {
-  const response = await api.get("/health");
-  return response.data;
-};
-
-// ------------------------
-// OPTIONAL: INGEST (if you still use it)
-// ------------------------
-
-export const ingestDocuments = async (forceReingest = false) => {
-  const response = await api.post("/ingest", {
-    force_reingest: forceReingest,
-  });
-  return response.data;
-};
-
-export const getIngestStatus = async () => {
-  const response = await api.get("/ingest/status");
-  return response.data;
-};
-
-export default api;

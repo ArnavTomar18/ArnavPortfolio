@@ -1,0 +1,173 @@
+[
+  {
+    "title": "BranchIQ",
+    "cat": "Full stack",
+    "text": "Agentic AI franchise management system, built as a team project in Infosys Springboard.",
+    "problem": "Managing operations across franchise branches. My part: database, analytics, predictive analytics and documentation.",
+    "tags": [
+      "React",
+      "Python"
+    ],
+    "flow": [
+      "Branches",
+      "Database",
+      "Analytics"
+    ],
+    "code": "https://github.com/AnkitSharma1103/BranchIQ-Agentic-AI-Franchise-Management-System",
+    "shots": [
+      {
+        "src": "/images/branchiq/1.webp",
+        "label": "Dashboard"
+      },
+      {
+        "src": "/images/branchiq/2.webp",
+        "label": "Landing page"
+      },
+      {
+        "src": "/images/branchiq/3.webp",
+        "label": "AI agents"
+      },
+      {
+        "src": "/images/branchiq/4.webp",
+        "label": "Customers"
+      },
+      {
+        "src": "/images/branchiq/5.webp",
+        "label": "Login"
+      },
+      {
+        "src": "/images/branchiq/6.webp",
+        "label": "Registration prompt"
+      }
+    ]
+  },
+  {
+    "title": "Kynetik",
+    "cat": "Other",
+    "text": "Native Android fitness tracker for outdoor activity, strength logging and coached home workouts.",
+    "problem": "Keeping different kinds of training in one app.",
+    "tags": [
+      "Java",
+      "Android",
+      "Room",
+      "Spring Boot"
+    ],
+    "flow": [
+      "Activity",
+      "Room",
+      "Analytics"
+    ],
+    "code": "https://github.com/arnavtomar18/Kynetik",
+    "shots": [
+      {
+        "src": "/images/kynetik/1.webp",
+        "label": "Home"
+      },
+      {
+        "src": "/images/kynetik/2.webp",
+        "label": "Track"
+      },
+      {
+        "src": "/images/kynetik/3.webp",
+        "label": "Analytics"
+      },
+      {
+        "src": "/images/kynetik/4.webp",
+        "label": "Settings"
+      }
+    ],
+    "case": "/work/kynetik",
+    "download": "https://kynetik.en.uptodown.com/android"
+  },
+  {
+    "title": "Sentiment Intelligence Engine",
+    "cat": "AI & ML",
+    "text": "Multi-domain platform with 18+ models for classification and recommendation.",
+    "problem": "One place to run classification and recommendation across several domains.",
+    "tags": [
+      "Python",
+      "FastAPI",
+      "React",
+      "XGBoost",
+      "LightGBM",
+      "TF-IDF"
+    ],
+    "flow": [
+      "Input",
+      "18+ models",
+      "Result"
+    ],
+    "code": "https://github.com/arnavtomar18/Sentiment-Intelligence-Engine",
+    "live": "https://sentiment-intelligence-engine.vercel.app",
+    "details": [
+      "5 domains: fake/real news, hotel reviews, fashion, app reviews, OTT content recommendation",
+      "Logistic Regression, SVM, XGBoost and LightGBM compared per task",
+      "TF-IDF cosine similarity for OTT recommendation",
+      "FastAPI domain routers and batch prediction endpoints"
+    ],
+    "shots": [
+      {
+        "src": "/images/sie/1.webp",
+        "label": "Overview"
+      },
+      {
+        "src": "/images/sie/2.webp",
+        "label": "News classifier"
+      },
+      {
+        "src": "/images/sie/3.webp",
+        "label": "Model comparison"
+      },
+      {
+        "src": "/images/sie/4.webp",
+        "label": "EDA explorer"
+      }
+    ],
+    "case": "/work/sentiment-intelligence-engine"
+  },
+  {
+    "title": "FocusPlus",
+    "cat": "AI & ML",
+    "text": "Productivity dashboard with real-time attention tracking and task management.",
+    "problem": "Noticing when attention drifts during work.",
+    "tags": [
+      "React",
+      "Vite",
+      "MediaPipe"
+    ],
+    "flow": [
+      "Camera",
+      "MediaPipe",
+      "Dashboard"
+    ],
+    "code": "https://github.com/arnavtomar18/focusplus",
+    "live": "https://focusplus-gray.vercel.app/",
+    "details": [
+      "Camera-based focus detection with MediaPipe, in the browser",
+      "Task management linked to live focus metrics"
+    ]
+  },
+  {
+    "title": "Sentiment Analysis",
+    "cat": "Data science",
+    "text": "NLP model for sentiment classification with preprocessing and visualization.",
+    "problem": "Classifying the sentiment of text.",
+    "tags": [
+      "Python",
+      "NLP",
+      "Scikit-learn",
+      "Matplotlib",
+      "Seaborn"
+    ],
+    "flow": [
+      "Text",
+      "Preprocess",
+      "Classifier"
+    ],
+    "code": "https://github.com/arnavtomar18/Sentiment-Analysis",
+    "details": [
+      "Classifies tweets as positive, negative or neutral",
+      "Tokenization, stopword removal and TF-IDF"
+    ]
+  }
+]

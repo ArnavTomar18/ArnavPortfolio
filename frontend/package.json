@@ -10,12 +10,13 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {
+    "@react-three/fiber": "^8.17.10",
+    "axios": "^1.7.2",
+    "framer-motion": "^11.2.10",
+    "lucide-react": "^0.395.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "framer-motion": "^11.2.10",
-    "axios": "^1.7.2",
-    "uuid": "^10.0.0",
-    "lucide-react": "^0.395.0"
+    "three": "^0.169.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",

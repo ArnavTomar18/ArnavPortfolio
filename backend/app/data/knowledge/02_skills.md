@@ -3,7 +3,7 @@
 ## Programming Languages
 
 - **Python** — primary language; used across ML, data analysis, backend APIs, and scripting
-- **C / C++** — core CS fundamentals
+- **Java / C** — core CS fundamentals
 - **SQL (MySQL)** — structured data querying and management
 
 ## Machine Learning & AI
@@ -20,7 +20,9 @@
 
 ## Web & Full Stack
 
-- **Backend**: FastAPI
+- **Backend**: FastAPI, Spring Boot, REST APIs, PostgreSQL, MySQL, JWT, OAuth 2.0
+- **Android**: Java, Room, WorkManager, CameraX, MediaPipe, Firebase Cloud Messaging
+- **CS Fundamentals**: DSA, OOP, Operating Systems, DBMS, Computer Networks
 - **Frontend**: React 18, Vite
 - **Deployment**: Vercel, Streamlit
 

@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { v4 as uuidv4 } from 'uuid';
 import {
   X, Minimize2, Maximize2, Send,
   Mic, MicOff, Volume2, VolumeX, MessageCircle
@@ -12,18 +11,25 @@ import { sendMessage } from '../services/api';
 
 const SESSION_KEY = 'arnav_portfolio_session_id';
 
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
 const SUGGESTIONS = [
   "Why should I hire Arnav?",
   "What's his tech stack?",
-  "Show me IntelliSearch project",
+  "Explain the Sentiment Intelligence Engine",
   "What's his experience?",
 ];
 
+// randomUUID needs a secure context, so fall back on plain http
+const newId = () => crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+// storage can be blocked by the browser; the chat still works without it
 function getOrCreateSession() {
-  let sid = sessionStorage.getItem(SESSION_KEY);
+  let sid;
+  try { sid = sessionStorage.getItem(SESSION_KEY); } catch {}
   if (!sid) {
-    sid = uuidv4().replace(/-/g, '').slice(0, 32);
-    sessionStorage.setItem(SESSION_KEY, sid);
+    sid = newId().replace(/-/g, '').slice(0, 32);
+    try { sessionStorage.setItem(SESSION_KEY, sid); } catch {}
   }
   return sid;
 }
@@ -34,7 +40,7 @@ const WELCOME_MESSAGE = {
   response: {
     type: 'text',
     content:
-      "Hey! 👋 I'm Arnav's AI assistant. Ask me anything about his skills, projects, or experience.",
+      "I'm Arnav's AI portfolio assistant. I can help you explore his projects, technical skills, education, and experience.",
   },
   timestamp: Date.now(),
 };
@@ -45,17 +51,15 @@ export default function ChatWindow() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [sessionId] = useState(getOrCreateSession);
+  const [sessionId, setSessionId] = useState(getOrCreateSession);
   const [isMinimized, setIsMinimized] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const recognitionRef = useRef(null);
-  const abortRef = useRef(null);
 
   // ---------------- SCROLL ----------------
   useEffect(() => {
@@ -69,9 +73,6 @@ export default function ChatWindow() {
 
   // ---------------- SPEECH RECOGNITION ----------------
   useEffect(() => {
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-
     if (!SpeechRecognition) return;
 
     recognitionRef.current = new SpeechRecognition();
@@ -103,14 +104,16 @@ export default function ChatWindow() {
     if (!voiceEnabled || !window.speechSynthesis) return;
 
     window.speechSynthesis.cancel();
-    setIsSpeaking(false);
 
     const utter = new SpeechSynthesisUtterance(text);
-    utter.onstart = () => setIsSpeaking(true);
-    utter.onend = () => setIsSpeaking(false);
-
     window.speechSynthesis.speak(utter);
   }, [voiceEnabled]);
+
+  // stop speech when voice is turned off or the chat is closed
+  useEffect(() => {
+    if (voiceEnabled && isOpen) return;
+    window.speechSynthesis?.cancel();
+  }, [voiceEnabled, isOpen]);
 
   // ---------------- INPUT AUTO RESIZE ----------------
   const handleInput = (e) => {
@@ -120,20 +123,24 @@ export default function ChatWindow() {
   };
 
   // ---------------- SEND ----------------
+  const lastRef = useRef('');
+  const clearChat = () => {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch {}
+    setSessionId(getOrCreateSession());
+    setMessages([WELCOME_MESSAGE]); setError(null); setShowSuggestions(true);
+  };
+
   const handleSend = useCallback(async (text) => {
     const msg = (text || input).trim();
     if (!msg || loading) return;
-
-    // cancel previous request
-    abortRef.current?.abort();
-    abortRef.current = new AbortController();
+    lastRef.current = msg;
 
     setInput('');
     setError(null);
     setShowSuggestions(false);
 
     const userMessage = {
-      id: uuidv4(),
+      id: newId(),
       role: 'user',
       response: { type: 'text', content: msg },
       timestamp: Date.now(),
@@ -146,7 +153,7 @@ export default function ChatWindow() {
       const data = await sendMessage(msg, sessionId);
 
       const aiMessage = {
-        id: uuidv4(),
+        id: newId(),
         role: 'assistant',
         response: data.response,
         timestamp: Date.now(),
@@ -179,6 +186,8 @@ export default function ChatWindow() {
       {/* BUTTON */}
       <button
         className="chat-button"
+        aria-label={isOpen ? 'Close chat' : 'Open chat'}
+        aria-expanded={isOpen}
         onClick={() => {
           setIsOpen(!isOpen);
           setIsMinimized(false);
@@ -201,15 +210,17 @@ export default function ChatWindow() {
               <span>Arnav's AI</span>
 
               <div>
-                <button onClick={() => setVoiceEnabled(!voiceEnabled)}>
+                <button aria-label="Read replies aloud" aria-pressed={voiceEnabled} onClick={() => setVoiceEnabled(!voiceEnabled)}>
                   {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
                 </button>
 
-                <button onClick={() => setIsMinimized(!isMinimized)}>
+                <button aria-label={isMinimized ? 'Expand chat' : 'Minimize chat'} onClick={() => setIsMinimized(!isMinimized)}>
                   {isMinimized ? <Maximize2 size={16} /> : <Minimize2 size={16} />}
                 </button>
 
-                <button onClick={() => setIsOpen(false)}>
+                <button onClick={clearChat} disabled={loading}>Clear</button>
+
+                <button aria-label="Close chat" onClick={() => setIsOpen(false)}>
                   <X size={16} />
                 </button>
               </div>
@@ -235,28 +246,33 @@ export default function ChatWindow() {
                     </div>
                   )}
 
-                  {error && <div className="error-banner">{error}</div>}
+                  {error && <div className="error-banner" role="alert">{error} <button onClick={() => { setMessages((m) => m.slice(0, m.map((x) => x.role).lastIndexOf('user'))); handleSend(lastRef.current); }}>Retry</button></div>}
 
                   <div ref={messagesEndRef} />
                 </div>
+
+                <p className="disclosure">AI-generated responses powered by Google Gemini and grounded in Arnav's portfolio information. Messages are sent to Google to generate replies; don't share personal data.</p>
 
                 {/* INPUT */}
                 <div className="chat-input-area">
                   <textarea
                     ref={inputRef}
+                    aria-label="Your message"
                     value={input}
                     onChange={handleInput}
                     onKeyDown={handleKeyDown}
                     placeholder="Ask about Arnav..."
                     rows={1}
+                    maxLength={2000}
                   />
 
                   <div>
-                    <button onClick={toggleListening}>
+                    {SpeechRecognition && <button aria-label={isListening ? 'Stop voice input' : 'Start voice input'} onClick={toggleListening}>
                       {isListening ? <MicOff size={16} /> : <Mic size={16} />}
-                    </button>
+                    </button>}
 
                     <button
+                      aria-label="Send message"
                       onClick={() => handleSend()}
                       disabled={!input.trim() || loading}
                     >

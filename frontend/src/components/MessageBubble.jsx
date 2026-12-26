@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import ProjectCard from './ProjectCard';
 import { Bot, User } from 'lucide-react';
 
 export default function MessageBubble({ message }) {
@@ -32,66 +31,11 @@ export default function MessageBubble({ message }) {
           </div>
         )}
 
-        {/* ---------------- TEXT ---------------- */}
-        {!isUser && response.type === 'text' && (
+        {!isUser && (
           <div className="bubble bubble-ai-msg">
             <FormattedText text={response.content} />
           </div>
         )}
-
-        {/* ---------------- SKILLS ---------------- */}
-        {!isUser && response.type === 'skills' && (
-          <div className="bubble bubble-ai-msg">
-            <strong>Skills</strong>
-            <p>{response.summary}</p>
-
-            <div className="skills-block">
-              {response.categories?.map((cat, i) => (
-                <div key={i} className="skill-category">
-                  <span className="skill-title">{cat.name}</span>
-                  <div className="skill-items">
-                    {cat.items.map((item, j) => (
-                      <span key={j} className="skill-pill">{item}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ---------------- PROJECT ---------------- */}
-        {!isUser && response.type === 'project' && (
-          <ProjectCard project={response} />
-        )}
-
-        {/* ---------------- CONTACT ---------------- */}
-        {!isUser && response.type === 'contact' && (
-          <div className="bubble bubble-ai-msg">
-            <strong>Contact</strong>
-            <p>{response.message}</p>
-
-            {response.links?.length > 0 && (
-              <ul className="contact-links">
-                {response.links.map((link, i) => (
-                  <li key={i}>
-                    <a href={link.url} target="_blank" rel="noreferrer">
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-
-        {/* ---------------- FALLBACK ---------------- */}
-        {!isUser &&
-          !['text', 'skills', 'project', 'contact'].includes(response.type) && (
-            <div className="bubble bubble-ai-msg">
-              {response.content || "I couldn't format that properly."}
-            </div>
-          )}
 
         {/* ---------------- TIME ---------------- */}
         <span className={`bubble-time ${isUser ? 'time-right' : 'time-left'}`}>
@@ -122,7 +66,7 @@ function FormattedText({ text }) {
           if (part.startsWith('**') && part.endsWith('**')) {
             return <strong key={j}>{part.slice(2, -2)}</strong>;
           }
-          return part;
+          return part.split(/(https?:\/\/[^\s)\]]*[^\s)\].,])/g).map((x, k) => k % 2 ? <a key={k} href={x} target="_blank" rel="noreferrer">{x}</a> : x);
         });
 
         return (

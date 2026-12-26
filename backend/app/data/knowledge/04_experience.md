@@ -5,7 +5,7 @@
 ### B.Tech — Computer Science and Engineering (Data Science)
 **Institution**: SRM Institute of Science and Technology (SRMIST), Delhi NCR  
 **Duration**: Aug 2024 – May 2028  
-**CGPA**: 9.3 / 10.0 (First Year)
+**CGPA**: 9.4 / 10.0
 
 ### Higher Secondary (10+2) — Science Stream, CBSE
 **Institution**: Sardar Patel Public School, Misrod, Bhopal  
@@ -15,9 +15,17 @@
 
 ## Work Experience
 
+### Machine Learning Engineer Intern — CodSoft
+**Duration**: Dec 2025 – Jan 2026
+
+Built and evaluated machine learning models in Python: preprocessing, feature engineering, model performance.
+
+### Infosys Springboard Virtual Internship 7.0
+8-week program; team project BranchIQ (database, analytics, predictive analytics, documentation).
+
 ### Data Analyst Intern — Ashna AI (ScholarRankAI)
 **Duration**: Apr 2025 – Jul 2025  
-**Type**: Remote
+**Type**: Hybrid
 
 - Processed and cleaned structured datasets using Python (Pandas, NumPy) for downstream analytics
 - Conducted EDA and built visual reports using Matplotlib
@@ -78,3 +86,9 @@
 - Actively contributes to open-source datasets on **Kaggle**
 - Explores real-world ML problem statements independently
 - Built multiple production-level projects in first year of college
+
+## Public Work
+
+- GitHub Pull Shark achievement
+- Kaggle EDA and dataset: https://www.kaggle.com/datasets/arnavtomar18/best-games-of-all-time
+- 100 Days of ML notebooks: https://github.com/arnavtomar18/100_days_of_ML

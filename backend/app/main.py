@@ -9,7 +9,6 @@ import logging
 import time
 
 from app.routes.chat import router as chat_router
-from app.routes.ingest import router as ingest_router
 from app.config import settings
 
 # Configure logging
@@ -37,8 +36,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[u.strip().rstrip("/") for u in settings.FRONTEND_URL.split(",") if u.strip()] + ["https://arnavtomar.site", "https://www.arnavtomar.site", "http://localhost:5173", "http://localhost:4173"],
     allow_methods=["*"],
     allow_headers=["*"],
     max_age=3600,
@@ -64,7 +62,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 # Include routers
 app.include_router(chat_router, prefix="/api", tags=["chat"])
-app.include_router(ingest_router, prefix="/api", tags=["ingest"])
+app.include_router(chat_router)  # the frontend calls /chat
 
 @app.get("/")
 async def root():
@@ -78,14 +76,3 @@ async def root():
 async def health_check():
     return {"status": "healthy", "service": "portfolio-ai-backend"}
 
-@app.on_event("startup")
-async def startup_event():
-    logger.info("🚀 Portfolio AI Backend starting up...")
-    # Auto-ingest knowledge base on startup
-    try:
-        from app.services.vector_store import VectorStoreService
-        vs = VectorStoreService()
-        await vs.initialize()
-        logger.info("✅ Vector store initialized successfully")
-    except Exception as e:
-        logger.warning(f"⚠️ Vector store initialization warning: {e}")

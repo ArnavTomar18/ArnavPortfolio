@@ -1,58 +1,22 @@
-import { useEffect } from 'react';
-import { Brain, Code2, Database, Layers } from 'lucide-react';
-
-import ParticleBackground from './components/ParticleBackground';
-import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
-import Skills from './components/Skills';
-import Certifications from './components/Certifications';
-import Contact from './components/Contact';
+import Highlights from './components/Highlights';
+import Page from './components/Page';
+import { pages } from './data/pages';
+import { About, Experience, Projects, Skills, Certifications, Contact } from './components/Sections';
 import ChatWindow from './components/ChatWindow';
-import Footer from './components/Footer';
 
-const SKILLS_PREVIEW = [
-  { icon: <Brain size={18} />, label: 'AI / ML', color: '#3b82f6' },
-  { icon: <Code2 size={18} />, label: 'Full Stack', color: '#8b5cf6' },
-  { icon: <Database size={18} />, label: 'Data Science', color: '#06b6d4' },
-  { icon: <Layers size={18} />, label: 'Product Thinking', color: '#10b981' },
-];
-
-export { SKILLS_PREVIEW };
-
-function App() {
-
-  // Theme persistence
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-      document.body.classList.add('light');
-    }
-  }, []);
-
+export default function App() {
+  // plain links between pages; vercel.json already rewrites every path to index.html
+  const page = pages.find((p) => p.path === location.pathname.replace(/\/$/, ''));
+  if (page) document.title = `${page.title} | Arnav Tomar`;
   return (
     <>
-      <ParticleBackground />
-      <CustomCursor />
-
+      <a className="skip" href={page ? '#main' : '#about'}>Skip to content</a>
       <Navbar />
-      <Hero />
-      <About />
-      <Experience />
-      <Projects />
-      <Skills />
-      <Certifications />
-      <Contact />
-
-      {/* Chat is now self-controlled */}
+      <div className="progress" aria-hidden="true" />
+      {page ? <main id="main"><Page page={page} /></main> : <main><Hero /><ul className="strip">{['Data science', 'Machine learning', 'NLP', 'Applied AI', 'Software systems'].map((t) => <li key={t}>{t}</li>)}</ul><About /><Experience /><Highlights /><Projects /><Skills /><Certifications /><Contact /></main>}
       <ChatWindow />
-
-      <Footer />
     </>
   );
 }
-
-export default App;

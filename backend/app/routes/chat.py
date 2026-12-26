@@ -9,7 +9,12 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-limiter = Limiter(key_func=get_remote_address)
+def client_ip(request: Request) -> str:
+    # Cloudflare (in front of Render) overwrites this header; X-Forwarded-For is client-controlled
+    return request.headers.get("cf-connecting-ip") or get_remote_address(request)
+
+
+limiter = Limiter(key_func=client_ip)
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -20,13 +25,13 @@ async def chat(request: Request, chat_request: ChatRequest):
     Accepts user message + session_id, returns structured AI response.
     """
     try:
-        logger.info(f"Chat request - session: {chat_request.session_id} | message: {chat_request.message[:50]}...")
+        logger.info(f"Chat request - session: {chat_request.session_id}")
         
-        # Validate GROQ API key
-        if not settings.GROQ_API_KEY:
+        # Validate Gemini API key
+        if not settings.GEMINI_API_KEY:
             raise HTTPException(
                 status_code=503,
-                detail="AI service not configured. Please set GROQ_API_KEY."
+                detail="AI service not configured. Please contact Arnav directly."
             )
         
         # Run RAG pipeline
@@ -46,6 +51,6 @@ async def chat(request: Request, chat_request: ChatRequest):
     except Exception as e:
         logger.error(f"Chat endpoint error: {e}", exc_info=True)
         raise HTTPException(
-            status_code=500,
+            status_code=503 if "API" in type(e).__name__ or "Error" in type(e).__name__ else 500,
             detail="Failed to process your message. Please try again."
         )
