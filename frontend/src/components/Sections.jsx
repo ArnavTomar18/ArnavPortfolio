@@ -125,14 +125,14 @@ export function Contact() {
         <a href="https://www.linkedin.com/in/arnavtomar18" target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" />LinkedIn</a>
         <a href="https://www.instagram.com/arnavtomar.18" target="_blank" rel="noreferrer"><Instagram aria-hidden="true" />Instagram</a>
       </p>
-      <form onSubmit={send}>
+      {/* <form onSubmit={send}>
         <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <label>Name<input name="from_name" required /></label>
         <label>Email<input name="from_email" type="email" required /></label>
         <label>Message<textarea name="message" rows="4" required /></label>
         <button className="btn" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
         <p role="status">{msg}</p>
-      </form>
+      </form> */}
       <p className="muted">© {new Date().getFullYear()} Arnav Tomar · <a href="#home">Back to top</a></p>
     </Section>
   );
