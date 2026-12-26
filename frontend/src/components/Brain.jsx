@@ -2,76 +2,53 @@ import { useEffect, useRef } from 'react';
 
 const BEAT = 3000; // one heartbeat; a pulse crosses its path in exactly this time
 
-// seeded random, so the brain has the same folds on every visit
-let seed = 7;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// A 2D single-line drawing on a 600 x 360 board: each row is one stroke, as x,y pairs.
+const strokes = [
+  // outline
+  '112,205 86,180 98,158 82,140 92,108 122,98 128,68 164,62 188,38 230,46 262,26 306,36 340,24 378,44 416,42 436,70 476,80 482,112 514,134 502,162 520,190 496,214 462,212 430,196 384,204 340,188 318,214 276,226 232,218 204,196 166,218 132,222 112,205',
+  // folds
+  '98,158 140,150 158,124 132,112 150,90 188,98 196,124 176,142 196,160 232,152 240,126 218,110 232,82 262,74 268,46 252,40',
+  '188,38 204,60 190,76 172,72 188,98',
+  '262,74 292,90 280,122 256,130 262,152 290,148 306,118 322,126 312,142 298,130 326,98 312,72 330,50 356,60 350,88 364,112 392,108 398,80 378,66 378,44',
+  '232,152 216,176 170,172 146,188 166,218',
+  '290,148 300,174 338,168 348,140 376,138 392,162 426,156 434,130 412,116 428,92 456,100 458,130 482,138 482,166 456,174 462,196 496,214',
+  '94,182 128,190 150,170 190,192 232,186 262,170 300,174 320,190 340,188',
+  // cerebellum
+  '340,188 372,182 440,188 470,206 458,232 416,246 368,240 340,222 356,208 420,212 448,204',
+  '350,226 396,232 440,222',
+  // stem
+  '262,222 300,214 326,226 352,262 374,300 378,328 360,336 344,318 322,276 296,240 262,222',
+  // the line coming in and going out
+  '0,232 30,216 62,236 90,226 112,205',
+  '462,212 500,240 540,232 600,250',
+];
 
-// x: left/right, y: up, z: front(+)/back(-)
-const surface = (x, y, z) => {
-  const l = Math.hypot(x, y, z) || 1;
-  x /= l; y /= l; z /= l;
-  const w = 1 + 0.06 * Math.sin(9 * x + 4 * y) * Math.sin(8 * y - 3 * z) + 0.04 * Math.sin(11 * z + 5 * x);
-  const side = x < 0 ? -1 : 1;
-  return [
-    side * (0.05 + Math.abs(x) * 0.68 * w),
-    (y < -0.25 ? -0.25 + (y + 0.25) * 0.42 : y) * 0.78 * w + 0.08,
-    z * 1.08 * w * (y > 0.4 ? 0.96 : 1),
-  ];
+// smooth curve through the points (Catmull-Rom)
+const smooth = (row) => {
+  const p = row.split(' ').map((q) => q.split(',').map(Number));
+  const closed = String(p[0]) === String(p[p.length - 1]);
+  const at = (i) => (closed ? p[(i + p.length - 1) % (p.length - 1)] : p[Math.max(0, Math.min(p.length - 1, i))]);
+  const out = [p[0]];
+  for (let i = 0; i < p.length - 1; i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let k = 1; k <= 10; k++) {
+      const t = k / 10;
+      out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3)));
+    }
+  }
+  return out;
 };
-const ball = () => {
-  const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - u * u);
-  return [r * Math.cos(a), u, r * Math.sin(a)];
-};
+const lines = strokes.map(smooth);
 
-// Surface points with a normal for lighting. `ridge` is low inside a groove, which draws the folds.
-const groove = (x, y, z) => Math.abs(
-  Math.sin(6 * x + 2.6 * Math.sin(5 * y + 2 * z))
-  + Math.sin(7 * y + 2.6 * Math.sin(5 * z + 3 * x))
-  + Math.sin(6 * z + 2.6 * Math.sin(4 * x + 3 * y)));
-const cloud = [];
-const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((c) => c / l); };
-const COUNT = 5200; // per hemisphere, spread evenly (golden-angle spiral)
-for (const side of [-1, 1]) {
-  for (let i = 0; i < COUNT; i++) {
-    const u = 1 - (2 * (i + 0.5)) / COUNT, a = i * 2.399963, r = Math.sqrt(1 - u * u);
-    const q = [Math.abs(r * Math.cos(a)) * side, u, r * Math.sin(a)];
-    const p = surface(...q);
-    const ridge = Math.min(1, groove(p[0], p[1], p[2]) / 0.8);
-    cloud.push({ p: p.map((v) => v * (0.95 + 0.05 * ridge)), n: unit([q[0] / 0.7, q[1] / 0.78, q[2] / 1.08]), ridge });
-  }
-}
-// cerebellum (striped) and brain stem
-for (let k = 0; k < 14; k++) {
-  const t = (k + 0.5) / 14, r = Math.sin(t * Math.PI), y = -0.3 - t * 0.34;
-  for (let i = 0; i < 90; i++) {
-    const a = (i / 90) * Math.PI * 2;
-    cloud.push({ p: [Math.cos(a) * 0.48 * r, y, -0.62 + Math.sin(a) * 0.34 * r], n: unit([Math.cos(a), 0.6 - t, Math.sin(a)]), ridge: k % 2 ? 1 : 0.15 });
-  }
-}
-for (let k = 0; k < 14; k++) {
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2, w = 0.13 - k * 0.004;
-    cloud.push({ p: [Math.cos(a) * w, -0.3 - k * 0.042, -0.2 - k * 0.012 + Math.sin(a) * w], n: [Math.cos(a), 0, Math.sin(a)], ridge: 0.7 });
-  }
-}
-// short paths over the surface for the local pulses
-const folds = Array.from({ length: 60 }, () => {
-  let p = ball(), d = ball();
-  return Array.from({ length: 12 }, () => {
-    d = d.map((v) => v * 0.75 + (rnd() - 0.5) * 0.9);
-    p = unit(p.map((v, i) => v + d[i] * 0.1));
-    return surface(...p);
-  });
-});
+// one point per skill section, each sitting on the drawing
+const anchors = [[150, 90], [262, 74], [378, 44], [482, 112], [376, 138], [256, 130], [170, 172], [416, 246], [318, 214]];
+const nearest = ([x, y]) => anchors.map(([ax, ay], i) => [Math.hypot(ax - x, ay - y), i]).sort((a, b) => a[0] - b[0])[0][1];
+const region = lines.map((l) => nearest(l[l.length >> 1]));
 
-// one region per skill section, spread over the side that faces the visitor
-const anchors = [[0.6, 0.35, 0.75], [0.55, 0.8, 0.35], [0.6, 0.85, -0.25], [0.6, 0.45, -0.8], [0.95, 0.15, 0.3],
-  [0.95, 0.2, -0.35], [0.7, -0.2, 0.7], [0.75, -0.3, -0.05], [0.65, -0.15, -0.75]].map((p) => surface(...p));
-
-// curved tract between two regions, bulging outwards
+// curved link from one section to another
 const tract = (a, b) => Array.from({ length: 30 }, (_, i) => {
-  const t = i / 29, lift = Math.sin(t * Math.PI) * 0.22;
-  return anchors[a].map((v, k) => v + (anchors[b][k] - v) * t + (k === 0 ? lift : 0));
+  const t = i / 29, [ax, ay] = anchors[a], [bx, by] = anchors[b];
+  return [ax + (bx - ax) * t, ay + (by - ay) * t - Math.sin(t * Math.PI) * 26];
 });
 const tracts = [];
 anchors.forEach((_, i) => [1, 3].forEach((step) => tracts.push({ a: i, b: (i + step) % anchors.length })));
@@ -109,45 +86,20 @@ export default function Brain({ names, active, onSelect, hot, running }) {
       const bump = (at, w) => Math.exp(-(((t - at) / w) ** 2));
       const beat = bump(0.08, 0.04) + 0.6 * bump(0.24, 0.05);
 
-      const yaw = -Math.PI / 2 + Math.sin(time / 4200) * 0.45, pitch = 0.16;
-      const scale = Math.min(size / 2.55, height / 2.0) * (1 + beat * 0.025);
-      const project = ([x, y, z]) => {
-        const x1 = x * Math.cos(yaw) + z * Math.sin(yaw), z1 = z * Math.cos(yaw) - x * Math.sin(yaw);
-        const y1 = y * Math.cos(pitch) - z1 * Math.sin(pitch), z2 = z1 * Math.cos(pitch) + y * Math.sin(pitch);
-        const k = 3.6 / (3.6 - z2);
-        return [size / 2 + x1 * scale * k, height / 2 - (y1 + 0.02) * scale * k, z2];
-      };
-      const depth = (z) => Math.max(0, Math.min(1, (z + 0.9) / 1.8));
-
-      const glow = g.createRadialGradient(size / 2, height / 2, 0, size / 2, height / 2, scale * 1.25);
-      glow.addColorStop(0, colors['--blue']);
-      glow.addColorStop(1, 'transparent');
-      g.globalAlpha = 0.07 + beat * 0.09;
-      g.fillStyle = glow;
-      g.fillRect(0, 0, size, height);
-
-      // light from the upper left; points are grouped by brightness to keep drawing cheap
-      const levels = Array.from({ length: 10 }, () => []);
-      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      for (const { p, n: nm, ridge } of cloud) {
-        const nx = nm[0] * cy + nm[2] * sy, nz = nm[2] * cy - nm[0] * sy;
-        const ny = nm[1] * cp - nz * sp, facing = nz * cp + nm[1] * sp;
-        if (facing < -0.15) continue;
-        const lit = Math.max(0, -0.45 * nx + 0.6 * ny + 0.66 * facing);
-        const rim = (1 - Math.max(0, facing)) ** 3;
-        const v = Math.min(0.999, (0.08 + 0.92 * lit) * (0.18 + 0.82 * ridge * ridge) + rim * 0.45);
-        levels[Math.floor(v * 10)].push(project(p));
-      }
-      const dot = Math.max(1.2, scale / 70);
-      g.fillStyle = colors['--fold'];
-      levels.forEach((pts, k) => {
-        g.globalAlpha = 0.07 + (k / 9) * 0.88;
+      const scale = Math.min(size / 610, height / 370) * (1 + beat * 0.02);
+      const project = ([x, y]) => [size / 2 + (x - 300) * scale, height / 2 + (y - 180) * scale];
+      const trace = (path) => {
         g.beginPath();
-        pts.forEach(([x, y]) => g.rect(x - dot / 2, y - dot / 2, dot, dot));
-        g.fill();
-      });
+        path.map(project).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.stroke();
+      };
+
       g.lineCap = 'round';
       g.lineJoin = 'round';
+      g.strokeStyle = colors['--fold'];
+      g.globalAlpha = 0.85;
+      g.lineWidth = 1.5;
+      lines.forEach(trace);
 
       // pulses run both ways so they pass through each other
       const comet = (path, at, color, width) => {
@@ -155,8 +107,8 @@ export default function Brain({ names, active, onSelect, hot, running }) {
           const u = at - k * 0.018;
           if (u < 0 || u > 1) continue;
           const i = Math.min(path.length - 2, Math.floor(u * (path.length - 1))), f = u * (path.length - 1) - i;
-          const [x, y, z] = project(path[i].map((v, c) => v + (path[i + 1][c] - v) * f));
-          g.globalAlpha = (1 - k / 10) * (0.35 + depth(z) * 0.65);
+          const [x, y] = project(path[i].map((v, c) => v + (path[i + 1][c] - v) * f));
+          g.globalAlpha = 1 - k / 10;
           g.fillStyle = color;
           g.shadowColor = color;
           g.shadowBlur = k ? 0 : 12 + beat * 10;
@@ -166,21 +118,23 @@ export default function Brain({ names, active, onSelect, hot, running }) {
         }
         g.shadowBlur = 0;
       };
-      tracts.forEach((tr, i) => {
-        const mine = tr.a === on || tr.b === on;
-        g.globalAlpha = mine ? 0.55 : 0.1;
-        g.strokeStyle = colors['--pulse'];
-        g.lineWidth = mine ? 1.2 : 0.7;
-        g.beginPath();
-        tr.path.map(project).forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y)));
-        g.stroke();
-        const phase = (time / BEAT + (i % 6) / 6) % 1;
-        const color = top.includes(tr.a) ? colors['--pulse-top'] : colors['--pulse'];
-        comet(tr.path, phase, color, mine ? 4 : 2.6);
-        comet(tr.path, 1 - ((phase + 0.5) % 1), colors['--pulse'], mine ? 3.2 : 1.8);
+      // pulses travel along the drawing in both directions, darker where a top-5 skill lives
+      lines.forEach((l, i) => {
+        const color = top.includes(region[i]) ? colors['--pulse-top'] : colors['--pulse'];
+        const size2 = region[i] === on ? 4 : 2.8;
+        const phase = (time / BEAT + i / lines.length) % 1;
+        comet(l, phase, color, size2);
+        comet(l, 1 - ((phase + 0.5) % 1), color, size2 * 0.8);
       });
-      // every region that holds a top-5 skill fires along its own folds
-      top.forEach((r, n5) => folds.slice(n5 * 11, n5 * 11 + 5).forEach((f, i) => comet(f, (time / BEAT + i / 5) % 1, colors['--pulse-top'], 3)));
+      // links from the selected section
+      tracts.forEach((tr, i) => {
+        if (tr.a !== on && tr.b !== on) return;
+        g.globalAlpha = 0.45;
+        g.strokeStyle = colors['--pulse'];
+        g.lineWidth = 1;
+        trace(tr.path);
+        comet(tr.path, (time / BEAT + (i % 6) / 6) % 1, colors['--pulse'], 3);
+      });
 
       hits.current = anchors.slice(0, n.length).map((a, i) => {
         const [x, y] = project(a);
