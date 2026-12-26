@@ -151,3 +151,29 @@ details .preview{margin:.75rem 0}
 .preview.wide{aspect-ratio:auto;flex-wrap:wrap;gap:.8rem 1.6rem;padding:1.2rem}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem .8rem .4rem 0;border-bottom:1px solid var(--line)}
 .highlights h3{margin-bottom:.4rem}
+
+/* desktop pill nav: 25% wide, stretches to 80% on hover or keyboard focus.
+   Opening: stretch first, then items rise in one by one. Closing: items fade, then the pill shrinks. */
+.orb{display:none}
+@media (min-width:1024px) and (hover:hover){
+.nav{inset:12px auto auto 50%;transform:translateX(-50%);width:25vw;height:96px;box-sizing:border-box;overflow:hidden;justify-content:flex-end;padding:0 32px;border:4px solid #fff;border-radius:999px;background:linear-gradient(90deg,#fff 5%,#1e8fff 31%,#6cc8b0 52%,#eeff72 65%,#e6b4c4 80%,#d94bee 96%);box-shadow:0 8px 24px #0003;transition:width .5s cubic-bezier(.65,0,.35,1) .2s}
+.nav::before{content:'';position:absolute;inset:8px;border-radius:999px;background:#000}
+.nav>.logo,.nav>nav{position:relative;white-space:nowrap}
+.nav>.logo{position:absolute;left:36px;color:#fff}
+.nav>nav{gap:.85rem;font-size:.85rem;pointer-events:none}
+.nav>.logo,.nav>nav>*{opacity:0;translate:0 8px;transition:opacity .16s,translate .16s,color .2s}
+.nav>.logo{pointer-events:none}
+.nav nav a:not(.btn),.nav nav button{color:#c9d1dc;background:none;padding-inline:0}
+.nav nav a:not(.btn):hover,.nav nav button:hover{color:#fff}
+.nav nav a[aria-current=true]{color:#6db8ff}
+.nav nav .btn{background:#fff;border-color:#fff;color:#000;border-radius:999px;padding:.4rem .9rem}
+.orb{display:block;position:absolute;right:32px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#46566b,#151b22 75%);transition:opacity .3s .5s,scale .3s .5s}
+.nav:hover,.nav:has(:focus-visible){width:80vw;transition:width .55s cubic-bezier(.22,1,.36,1)}
+.nav:is(:hover,:has(:focus-visible))>:is(.logo,nav){pointer-events:auto}
+.nav:is(:hover,:has(:focus-visible))>.logo,.nav:is(:hover,:has(:focus-visible))>nav>*{opacity:1;translate:0 0;transition:opacity .3s var(--d,.18s),translate .4s cubic-bezier(.22,1,.36,1) var(--d,.18s),color .2s}
+.nav>nav>:nth-child(2){--d:.21s}.nav>nav>:nth-child(3){--d:.24s}.nav>nav>:nth-child(4){--d:.27s}.nav>nav>:nth-child(5){--d:.3s}
+.nav>nav>:nth-child(6){--d:.33s}.nav>nav>:nth-child(7){--d:.36s}.nav>nav>:nth-child(8){--d:.39s}
+.nav:is(:hover,:has(:focus-visible)) .orb{opacity:0;scale:.4;transition:opacity .15s,scale .15s}
+section[id]{scroll-margin-top:24px}
+}
+@media (prefers-reduced-motion:reduce){.nav,.nav *{transition:none!important}}
