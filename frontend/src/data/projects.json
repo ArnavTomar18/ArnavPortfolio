@@ -39,7 +39,8 @@
         "src": "/images/branchiq/6.webp",
         "label": "Registration prompt"
       }
-    ]
+    ],
+    "live": "https://agentic-ai-franchise-management.vercel.app"
   },
   {
     "title": "Kynetik",
